@@ -135,7 +135,8 @@ void clearCanvas() {
   canvas.background(255);
   canvas.endDraw();
 }
-// ian hundley, 'playabel screen'
+
+// ian hundley, 'playable screen'
 void saveCanvasToFile(File selection) {
   if (selection == null) {
     return; // User closed or canceled the dialog
