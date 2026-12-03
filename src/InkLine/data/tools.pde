@@ -22,7 +22,9 @@ int toolbarY = 10;
 int toolBtnSize = 40;
 int toolBtnX = 18;
 int toolbarW = 56;
-int toolbarH = 160;
+int toolbarH = 208;
+int saveBtnX;
+int saveBtnY;
 
 int paletteBtnX = 372;
 int paletteBtnY = 10;
@@ -70,6 +72,25 @@ void drawToolbar() {
       image(bucketImg, bx + 4, by + 4, 32, 32);
     }
   }
+  
+  stroke(lineColor);
+  strokeWeight(1);
+  if (overRect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize)) {
+    fill(hoverColor);
+  } else {
+    fill(buttonColor);
+  }
+  rect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize, 6);
+
+  // Floppy disk icon
+  int ix = saveBtnX + 9;
+  int iy = saveBtnY + 9;
+  stroke(textColor);
+  strokeWeight(1.5);
+  noFill();
+  rect(ix, iy, 22, 22, 2);       // Outer disk
+  rect(ix + 5, iy, 12, 8);       // Top metal shutter
+  rect(ix + 4, iy + 12, 14, 10); // Bottom label area
 }
 
 void floodFill(int startX, int startY) {
