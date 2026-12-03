@@ -16,7 +16,7 @@ void drawStroke() {
     canvas.strokeWeight(penSize);
     canvas.line(pmouseX, pmouseY, mouseX, mouseY);
   }
-
+// ian hundley, 'playable screen'
   if (mouseButton == RIGHT || (mouseButton == LEFT && currentTool == ERASER)) {
     canvas.stroke(255);
     canvas.strokeWeight(eraserSize);
@@ -36,6 +36,11 @@ void mousePressed() {
   if (overRect(paletteBtnX, paletteBtnY, paletteBtnW, paletteBtnH)) {
     showPalette = !showPalette;
     uiClick = true;
+    return;
+  }
+  if (overRect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize)) {
+    uiClick = true;
+    selectOutput("Save your drawing:", "saveCanvasToFile");
     return;
   }
 
