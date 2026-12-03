@@ -23,8 +23,8 @@ int toolBtnSize = 40;
 int toolBtnX = 18;
 int toolbarW = 56;
 int toolbarH = 208;
-int saveBtnX;
-int saveBtnY;
+int saveBtnX = 18;
+int saveBtnY = 162;
 
 int paletteBtnX = 372;
 int paletteBtnY = 10;
