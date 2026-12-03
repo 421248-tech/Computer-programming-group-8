@@ -135,3 +135,14 @@ void clearCanvas() {
   canvas.background(255);
   canvas.endDraw();
 }
+// ian hundley, 'playabel screen'
+void saveCanvasToFile(File selection) {
+  if (selection == null) {
+    return; // User closed or canceled the dialog
+  }
+  String path = selection.getAbsolutePath();
+  if (!path.toLowerCase().endsWith(".png")) {
+    path += ".png";
+  }
+  canvas.save(path);
+}
