@@ -16,7 +16,7 @@ void drawStroke() {
     canvas.strokeWeight(penSize);
     canvas.line(pmouseX, pmouseY, mouseX, mouseY);
   }
-// ian hundley, 'playable screen'
+  // ian hundley, 'playable screen'
   if (mouseButton == RIGHT || (mouseButton == LEFT && currentTool == ERASER)) {
     canvas.stroke(255);
     canvas.strokeWeight(eraserSize);
@@ -33,11 +33,36 @@ void adjustSize(int change) {
 }
 
 void mousePressed() {
+  // Handle End Screen clicks
+  if (screen == 'e') {
+    if (overRect(restartBtnX, restartBtnY, restartBtnW, restartBtnH)) {
+      startNewSession();
+    }
+    return;
+  }
+
+  // --- PLAY SCREEN INTERACTIONS ---
+
+  // Check "Finish Drawing" button
+  if (overRect(finishBtnX, finishBtnY, finishBtnW, finishBtnH)) {
+    finalTimeSeconds = (millis() - playStartedAt) / 1000;
+    screen = 'e';
+    uiClick = true;
+    return;
+  }
+
+  // Check Info Panel click so you don't draw behind it
+  if (overRect(10, 545, 340, 45)) {
+    uiClick = true;
+    return;
+  }
+
   if (overRect(paletteBtnX, paletteBtnY, paletteBtnW, paletteBtnH)) {
     showPalette = !showPalette;
     uiClick = true;
     return;
   }
+
   if (overRect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize)) {
     uiClick = true;
     selectOutput("Save your drawing:", "saveCanvasToFile");
@@ -98,6 +123,9 @@ void mousePressed() {
     uiClick = true;
     return;
   }
+
+  // If clicking on the canvas, count it as a stroke/action
+  strokeCount++;
 
   if (mouseButton == LEFT && currentTool == FILL) {
     floodFill(mouseX, mouseY);
@@ -165,8 +193,20 @@ void drawControls() {
 }
 
 void keyPressed() {
+  // End screen restart shortcut
+  if (screen == 'e' && (key == 'r' || key == 'R')) {
+    startNewSession();
+    return;
+  }
+
+  // Only allow drawing shortcuts while on the play screen
+  if (screen != 'p') {
+    return;
+  }
+
   if (key == 'c' || key == 'C') {
     clearCanvas();
+    strokeCount = 0;
   }
 
   if (key == 'h' || key == 'H') {
