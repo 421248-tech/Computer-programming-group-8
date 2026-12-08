@@ -37,8 +37,19 @@ int palettePanelY = 48;
 int palettePanelW = 296;
 int palettePanelH = 44;
 
+ArrayList<Button> toolBtns = new ArrayList<Button>();
+
 int toolBtnY(int i) {
   return toolbarY + 8 + i * 48;
+}
+
+void initToolButtons() {
+  toolBtns.clear();
+  for (int i = 0; i < numTools; i++) {
+    Button b = new Button(toolBtnX, toolBtnY(i), toolBtnSize, toolBtnSize, "", 6, 12);
+    toolBtns.add(b);
+    allButtons.add(b);
+  }
 }
 
 void drawToolbar() {
@@ -47,21 +58,12 @@ void drawToolbar() {
   fill(panelColor);
   rect(toolbarX, toolbarY, toolbarW, toolbarH, 8);
 
-  for (int i = 0; i < numTools; i++) {
-    int bx = toolBtnX;
-    int by = toolBtnY(i);
+  for (int i = 0; i < toolBtns.size(); i++) {
+    Button b = toolBtns.get(i);
+    b.display(currentTool == i);
 
-    stroke(lineColor);
-    strokeWeight(1);
-    if (currentTool == i) {
-      fill(activeColor);
-    } else if (overRect(bx, by, toolBtnSize, toolBtnSize)) {
-      fill(hoverColor);
-    } else {
-      fill(buttonColor);
-    }
-    rect(bx, by, toolBtnSize, toolBtnSize, 6);
-
+    int bx = int(b.x);
+    int by = int(b.y);
     if (i == PENCIL) {
       image(pencilImg, bx + 4, by + 4, 32, 32);
     }
@@ -72,15 +74,8 @@ void drawToolbar() {
       image(bucketImg, bx + 4, by + 4, 32, 32);
     }
   }
-  
-  stroke(lineColor);
-  strokeWeight(1);
-  if (overRect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize)) {
-    fill(hoverColor);
-  } else {
-    fill(buttonColor);
-  }
-  rect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize, 6);
+
+  saveBtn.display(false);
 
   // Floppy disk icon
   int ix = saveBtnX + 9;
@@ -146,16 +141,7 @@ int swatchX(int i) {
 }
 
 void drawColorButton() {
-  stroke(lineColor);
-  strokeWeight(1);
-  if (showPalette) {
-    fill(activeColor);
-  } else if (overRect(paletteBtnX, paletteBtnY, paletteBtnW, paletteBtnH)) {
-    fill(hoverColor);
-  } else {
-    fill(buttonColor);
-  }
-  rect(paletteBtnX, paletteBtnY, paletteBtnW, paletteBtnH, 6);
+  paletteBtn.display(showPalette);
 
   stroke(lineColor);
   fill(currentColor);
