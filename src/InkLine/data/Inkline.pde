@@ -1,4 +1,4 @@
-//Ian Gorchos
+// Ian Gorchos
 
 PGraphics canvas;
 
@@ -7,22 +7,57 @@ char screen = 'p'; // 'p' = play (starts immediately), 'e' = end
 int strokeCount = 0;
 int playStartedAt = 0;
 int finalTimeSeconds = 0;
+String statusBanner = "Keep drawing!";
 
-// UI Button coordinates for Finish and Restart
-int finishBtnX = 640, finishBtnY = 545, finishBtnW = 150, finishBtnH = 45;
-int restartBtnX = 300, restartBtnY = 525, restartBtnW = 200, restartBtnH = 45;
+// Collections & multiple instantiations of Button
+ArrayList<Button> allButtons = new ArrayList<Button>();
+
+Button finishBtn;
+Button restartBtn;
+Button themeBtn;
+Button paletteBtn;
+Button saveBtn;
+Button settingsBtn;
+
+// Timer for periodic milestone updates
+Timer milestoneTimer;
 
 void setup() {
   size(800, 600);
   canvas = createGraphics(800, 600);
-  canvas.noSmooth();  
+  canvas.noSmooth();
   clearCanvas();
   updateColors();
-  updateBox(); 
+
   pencilImg = loadImage("Pencil.png");
   eraserImg = loadImage("Eraser.png");
   bucketImg = loadImage("Bucket.png");
-  playStartedAt = millis();
+
+  initButtons();
+  updateBox();
+
+  milestoneTimer = new Timer(5000); // Check drawing progress every 5 seconds
+  startNewSession();
+}
+
+void initButtons() {
+  allButtons.clear();
+
+  finishBtn = new Button(640, 545, 150, 45, "Finish Drawing", 8, 14);
+  restartBtn = new Button(300, 525, 200, 45, "Draw Again (or press R)", 10, 16);
+  themeBtn = new Button(themeX, themeY, themeW, themeH, "Switch to Dark Mode", 5, 12);
+  paletteBtn = new Button(paletteBtnX, paletteBtnY, paletteBtnW, paletteBtnH, "", 6, 12);
+  saveBtn = new Button(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize, "", 6, 12);
+  settingsBtn = new Button(settingsBtnX, settingsBtnY, settingsBtnSize, settingsBtnSize, "", 5, 12);
+
+  allButtons.add(finishBtn);
+  allButtons.add(restartBtn);
+  allButtons.add(themeBtn);
+  allButtons.add(paletteBtn);
+  allButtons.add(saveBtn);
+  allButtons.add(settingsBtn);
+
+  initToolButtons();
 }
 
 void draw() {
@@ -45,12 +80,15 @@ void drawPlay() {
   canvas.endDraw();
 
   image(canvas, 0, 0);
+
+  checkTimerEvents();
+
   drawToolbar();
   drawColorButton();
   drawControls();
   drawInfoPanel();
-  drawFinishButton();
-  
+  finishBtn.display(false);
+
   if (showSettings) {
     drawSettings();
   }
@@ -59,12 +97,21 @@ void drawPlay() {
   }
 }
 
+// Elapsed-time event check using Timer
+void checkTimerEvents() {
+  if (milestoneTimer.isFinished()) {
+    int elapsedSec = (millis() - playStartedAt) / 1000;
+    statusBanner = "Active: " + elapsedSec + "s elapsed";
+    milestoneTimer.start();
+  }
+}
+
 // SCORE / INFO PANEL
 void drawInfoPanel() {
   int elapsedSec = (millis() - playStartedAt) / 1000;
   String toolName = "Pencil";
   int activeSize = penSize;
-  
+
   if (currentTool == ERASER) {
     toolName = "Eraser";
     activeSize = eraserSize;
@@ -75,30 +122,13 @@ void drawInfoPanel() {
   stroke(lineColor);
   strokeWeight(1);
   fill(panelColor);
-  rect(10, 545, 340, 45, 8);
+  rect(10, 545, 360, 45, 8);
 
   fill(textColor);
   textAlign(LEFT, CENTER);
   textSize(13);
-  text("Tool: " + toolName + " (" + activeSize + "px)   |   Strokes: " + strokeCount + "   |   Time: " + elapsedSec + "s", 22, 567);
-  textAlign(LEFT, TOP);
-}
-
-// FINISH DRAWING BUTTON
-void drawFinishButton() {
-  stroke(lineColor);
-  strokeWeight(1);
-  if (overRect(finishBtnX, finishBtnY, finishBtnW, finishBtnH)) {
-    fill(activeColor);
-  } else {
-    fill(buttonColor);
-  }
-  rect(finishBtnX, finishBtnY, finishBtnW, finishBtnH, 8);
-
-  fill(textColor);
-  textAlign(CENTER, CENTER);
-  textSize(14);
-  text("Finish Drawing", finishBtnX + finishBtnW / 2, finishBtnY + finishBtnH / 2);
+  text("Tool: " + toolName + " (" + activeSize + "px)   |   Strokes: " + strokeCount +
+       "   |   Time: " + elapsedSec + "s", 22, 567);
   textAlign(LEFT, TOP);
 }
 
@@ -113,7 +143,8 @@ void drawEnd() {
 
   // Display global run stats
   textSize(16);
-  text("Total Strokes Used: " + strokeCount + "   |   Time Spent: " + finalTimeSeconds + " seconds", width / 2, 68);
+  text("Total Strokes Used: " + strokeCount + "   |   Time Spent: " +
+       finalTimeSeconds + " seconds", width / 2, 68);
 
   // Show the finished canvas image framed in the center
   int previewW = 520;
@@ -128,20 +159,7 @@ void drawEnd() {
   image(canvas, previewX, previewY, previewW, previewH);
 
   // Draw Again Button
-  stroke(lineColor);
-  strokeWeight(2);
-  if (overRect(restartBtnX, restartBtnY, restartBtnW, restartBtnH)) {
-    fill(activeColor);
-  } else {
-    fill(buttonColor);
-  }
-  rect(restartBtnX, restartBtnY, restartBtnW, restartBtnH, 10);
-
-  fill(textColor);
-  textAlign(CENTER, CENTER);
-  textSize(16);
-  text("Draw Again (or press R)", restartBtnX + restartBtnW / 2, restartBtnY + restartBtnH / 2);
-  textAlign(LEFT, TOP);
+  restartBtn.display(false);
 }
 
 // Helper to reset and begin a new drawing session
@@ -151,5 +169,6 @@ void startNewSession() {
   playStartedAt = millis();
   showPalette = false;
   showSettings = false;
+  milestoneTimer.start();
   screen = 'p';
 }
