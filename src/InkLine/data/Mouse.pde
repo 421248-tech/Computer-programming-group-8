@@ -35,7 +35,7 @@ void adjustSize(int change) {
 void mousePressed() {
   // Handle End Screen clicks
   if (screen == 'e') {
-    if (overRect(restartBtnX, restartBtnY, restartBtnW, restartBtnH)) {
+    if (restartBtn.isMouseOver()) {
       startNewSession();
     }
     return;
@@ -44,7 +44,7 @@ void mousePressed() {
   // --- PLAY SCREEN INTERACTIONS ---
 
   // Check "Finish Drawing" button
-  if (overRect(finishBtnX, finishBtnY, finishBtnW, finishBtnH)) {
+  if (finishBtn.isMouseOver()) {
     finalTimeSeconds = (millis() - playStartedAt) / 1000;
     screen = 'e';
     uiClick = true;
@@ -52,18 +52,18 @@ void mousePressed() {
   }
 
   // Check Info Panel click so you don't draw behind it
-  if (overRect(10, 545, 340, 45)) {
+  if (overRect(10, 545, 360, 45)) {
     uiClick = true;
     return;
   }
 
-  if (overRect(paletteBtnX, paletteBtnY, paletteBtnW, paletteBtnH)) {
+  if (paletteBtn.isMouseOver()) {
     showPalette = !showPalette;
     uiClick = true;
     return;
   }
 
-  if (overRect(saveBtnX, saveBtnY, toolBtnSize, toolBtnSize)) {
+  if (saveBtn.isMouseOver()) {
     uiClick = true;
     selectOutput("Save your drawing:", "saveCanvasToFile");
     return;
@@ -85,8 +85,8 @@ void mousePressed() {
 
   showPalette = false;
 
-  for (int i = 0; i < numTools; i++) {
-    if (overRect(toolBtnX, toolBtnY(i), toolBtnSize, toolBtnSize)) {
+  for (int i = 0; i < toolBtns.size(); i++) {
+    if (toolBtns.get(i).isMouseOver()) {
       currentTool = i;
       uiClick = true;
       return;
@@ -98,7 +98,7 @@ void mousePressed() {
     return;
   }
 
-  if (overRect(settingsBtnX, settingsBtnY, settingsBtnSize, settingsBtnSize)) {
+  if (settingsBtn.isMouseOver()) {
     showSettings = !showSettings;
     uiClick = true;
     return;
@@ -112,9 +112,10 @@ void mousePressed() {
       updateSlider();
     }
 
-    if (overRect(themeX, themeY, themeW, themeH)) {
+    if (themeBtn.isMouseOver()) {
       darkMode = !darkMode;
       updateColors();
+      themeBtn.label = darkMode ? "Switch to Light Mode" : "Switch to Dark Mode";
     }
     return;
   }
@@ -159,11 +160,19 @@ void updateBox() {
 
   settingsBtnX = boxX + boxW - 36;
   settingsBtnY = boxY + 8;
+  if (settingsBtn != null) {
+    settingsBtn.x = settingsBtnX;
+    settingsBtn.y = settingsBtnY;
+  }
 
   panelX = width - panelW - 10;
   panelY = boxY + boxH + 8;
   trackY = panelY + 58;
   themeY = panelY + 84;
+  if (themeBtn != null) {
+    themeBtn.x = themeX;
+    themeBtn.y = themeY;
+  }
 }
 
 void drawControls() {
