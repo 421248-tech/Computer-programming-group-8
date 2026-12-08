@@ -52,19 +52,10 @@ void updateColors() {
 }
 
 void drawSettingsButton() {
-  stroke(lineColor);
-  strokeWeight(1);
-  if (showSettings) {
-    fill(activeColor);
-  } else if (overRect(settingsBtnX, settingsBtnY, settingsBtnSize, settingsBtnSize)) {
-    fill(hoverColor);
-  } else {
-    fill(buttonColor);
-  }
-  rect(settingsBtnX, settingsBtnY, settingsBtnSize, settingsBtnSize, 5);
+  settingsBtn.display(showSettings);
 
-  float cx = settingsBtnX + settingsBtnSize / 2;
-  float cy = settingsBtnY + settingsBtnSize / 2;
+  float cx = settingsBtn.x + settingsBtn.w / 2;
+  float cy = settingsBtn.y + settingsBtn.h / 2;
   stroke(textColor);
   strokeWeight(2);
   for (int i = 0; i < 8; i++) {
@@ -101,24 +92,7 @@ void drawSettings() {
   fill(buttonColor);
   ellipse(dotX, trackY, 16, 16);
 
-  stroke(lineColor);
-  strokeWeight(1);
-  if (overRect(themeX, themeY, themeW, themeH)) {
-    fill(hoverColor);
-  } else {
-    fill(buttonColor);
-  }
-  rect(themeX, themeY, themeW, themeH, 5);
-
-  fill(textColor);
-  textAlign(CENTER, CENTER);
-  textSize(12);
-  if (darkMode) {
-    text("Switch to Light Mode", themeX + themeW / 2, themeY + themeH / 2);
-  } else {
-    text("Switch to Dark Mode", themeX + themeW / 2, themeY + themeH / 2);
-  }
-  textAlign(LEFT, TOP);
+  themeBtn.display(false);
 }
 
 void updateSlider() {
