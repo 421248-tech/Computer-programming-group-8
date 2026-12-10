@@ -1,4 +1,5 @@
 // Ian Hundley
+// Mouse and keyboard controls
 
 int penSize = 3;
 int eraserSize = 20;
@@ -16,7 +17,6 @@ void drawStroke() {
     canvas.strokeWeight(penSize);
     canvas.line(pmouseX, pmouseY, mouseX, mouseY);
   }
-  // ian hundley, 'playable screen'
   if (mouseButton == RIGHT || (mouseButton == LEFT && currentTool == ERASER)) {
     canvas.stroke(255);
     canvas.strokeWeight(eraserSize);
@@ -25,7 +25,7 @@ void drawStroke() {
 }
 
 void adjustSize(int change) {
-  if (currentTool == ERASER || (mousePressed && mouseButton == RIGHT)) {
+  if (currentTool == ERASER || (mousePressed == true && mouseButton == RIGHT)) {
     eraserSize = constrain(eraserSize + change * 2, 2, 100);
   } else {
     penSize = constrain(penSize + change, 1, 50);
@@ -33,46 +33,51 @@ void adjustSize(int change) {
 }
 
 void mousePressed() {
-  // Handle End Screen clicks
+  // Clicks on the end screen
   if (screen == 'e') {
-    if (restartBtn.isMouseOver()) {
+    if (restartBtn.isMouseOver() == true) {
       startNewSession();
     }
     return;
   }
 
-  // --- PLAY SCREEN INTERACTIONS ---
-
-  // Check "Finish Drawing" button
-  if (finishBtn.isMouseOver()) {
+  // Finish Drawing button
+  if (finishBtn.isMouseOver() == true) {
     finalTimeSeconds = (millis() - playStartedAt) / 1000;
     screen = 'e';
     uiClick = true;
     return;
   }
 
-  // Check Info Panel click so you don't draw behind it
-  if (overRect(10, 545, 360, 45)) {
+  // Stop drawing behind the info bar
+  if (overRect(10, 545, 360, 45) == true) {
     uiClick = true;
     return;
   }
 
-  if (paletteBtn.isMouseOver()) {
-    showPalette = !showPalette;
+  // Color palette button
+  if (paletteBtn.isMouseOver() == true) {
+    if (showPalette == true) {
+      showPalette = false;
+    } else {
+      showPalette = true;
+    }
     uiClick = true;
     return;
   }
 
-  if (saveBtn.isMouseOver()) {
+  // Save button
+  if (saveBtn.isMouseOver() == true) {
     uiClick = true;
     selectOutput("Save your drawing:", "saveCanvasToFile");
     return;
   }
 
-  if (showPalette && overRect(palettePanelX, palettePanelY, palettePanelW, palettePanelH)) {
+  // Color swatches
+  if (showPalette == true && overRect(palettePanelX, palettePanelY, palettePanelW, palettePanelH) == true) {
     uiClick = true;
     for (int i = 0; i < palette.length; i++) {
-      if (overRect(swatchX(i), swatchY, swatchSize, swatchSize)) {
+      if (overRect(swatchX(i), swatchY, swatchSize, swatchSize) == true) {
         currentColor = palette[i];
         showPalette = false;
         if (currentTool == ERASER) {
@@ -85,48 +90,61 @@ void mousePressed() {
 
   showPalette = false;
 
+  // Tool buttons
   for (int i = 0; i < toolBtns.size(); i++) {
-    if (toolBtns.get(i).isMouseOver()) {
+    Button currentBtn = toolBtns.get(i);
+    if (currentBtn.isMouseOver() == true) {
       currentTool = i;
       uiClick = true;
       return;
     }
   }
 
-  if (overRect(toolbarX, toolbarY, toolbarW, toolbarH)) {
+  if (overRect(toolbarX, toolbarY, toolbarW, toolbarH) == true) {
     uiClick = true;
     return;
   }
 
-  if (settingsBtn.isMouseOver()) {
-    showSettings = !showSettings;
+  // Settings gear button
+  if (settingsBtn.isMouseOver() == true) {
+    if (showSettings == true) {
+      showSettings = false;
+    } else {
+      showSettings = true;
+    }
     uiClick = true;
     return;
   }
 
-  if (showSettings && overRect(panelX, panelY, panelW, panelH)) {
+  // Settings box
+  if (showSettings == true && overRect(panelX, panelY, panelW, panelH) == true) {
     uiClick = true;
 
-    if (overRect(trackX1 - 10, trackY - 14, trackX2 - trackX1 + 20, 28)) {
+    if (overRect(trackX1 - 10, trackY - 14, trackX2 - trackX1 + 20, 28) == true) {
       draggingSlider = true;
       updateSlider();
     }
 
-    if (themeBtn.isMouseOver()) {
-      darkMode = !darkMode;
+    if (themeBtn.isMouseOver() == true) {
+      if (darkMode == true) {
+        darkMode = false;
+        themeBtn.label = "Switch to Dark Mode";
+      } else {
+        darkMode = true;
+        themeBtn.label = "Switch to Light Mode";
+      }
       updateColors();
-      themeBtn.label = darkMode ? "Switch to Light Mode" : "Switch to Dark Mode";
     }
     return;
   }
 
-  if (overRect(boxX, boxY, boxW, boxH)) {
+  if (overRect(boxX, boxY, boxW, boxH) == true) {
     uiClick = true;
     return;
   }
 
-  // If clicking on the canvas, count it as a stroke/action
-  strokeCount++;
+  // Add 1 to stroke count when clicking on the canvas
+  strokeCount = strokeCount + 1;
 
   if (mouseButton == LEFT && currentTool == FILL) {
     floodFill(mouseX, mouseY);
@@ -134,7 +152,7 @@ void mousePressed() {
 }
 
 void mouseDragged() {
-  if (draggingSlider) {
+  if (draggingSlider == true) {
     updateSlider();
   }
 }
@@ -149,7 +167,7 @@ void mouseWheel(MouseEvent event) {
 }
 
 void updateBox() {
-  if (controlsHidden) {
+  if (controlsHidden == true) {
     boxW = 44;
     boxH = 42;
   } else {
@@ -202,13 +220,12 @@ void drawControls() {
 }
 
 void keyPressed() {
-  // End screen restart shortcut
+  // Press R to restart on the end screen
   if (screen == 'e' && (key == 'r' || key == 'R')) {
     startNewSession();
     return;
   }
 
-  // Only allow drawing shortcuts while on the play screen
   if (screen != 'p') {
     return;
   }
@@ -219,7 +236,11 @@ void keyPressed() {
   }
 
   if (key == 'h' || key == 'H') {
-    controlsHidden = !controlsHidden;
+    if (controlsHidden == true) {
+      controlsHidden = false;
+    } else {
+      controlsHidden = true;
+    }
     updateBox();
   }
 
