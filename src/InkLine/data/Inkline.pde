@@ -1,15 +1,19 @@
 // Ian Gorchos
 
+
+// Main tab - Inkline Drawing App
+
 PGraphics canvas;
 
-// Screen state & run tracking variables
-char screen = 'p'; // 'p' = play (starts immediately), 'e' = end
+// Screen state and drawing stats
+char screen = 'p'; // 'p' = play, 'e' = end
+String artistName = "Connor DeWeerd";
 int strokeCount = 0;
 int playStartedAt = 0;
 int finalTimeSeconds = 0;
 String statusBanner = "Keep drawing!";
 
-// Collections & multiple instantiations of Button
+// ArrayList to store all Button objects
 ArrayList<Button> allButtons = new ArrayList<Button>();
 
 Button finishBtn;
@@ -19,7 +23,7 @@ Button paletteBtn;
 Button saveBtn;
 Button settingsBtn;
 
-// Timer for periodic milestone updates
+// Timer object for tracking drawing milestones
 Timer milestoneTimer;
 
 void setup() {
@@ -36,7 +40,7 @@ void setup() {
   initButtons();
   updateBox();
 
-  milestoneTimer = new Timer(5000); // Check drawing progress every 5 seconds
+  milestoneTimer = new Timer(5000);
   startNewSession();
 }
 
@@ -61,20 +65,17 @@ void initButtons() {
 }
 
 void draw() {
-  switch (screen) {
-    case 'p':
-      drawPlay();
-      break;
-    case 'e':
-      drawEnd();
-      break;
+  if (screen == 'p') {
+    drawPlay();
+  } else if (screen == 'e') {
+    drawEnd();
   }
 }
 
-// PLAYABLE SCREEN
+// Drawing screen
 void drawPlay() {
   canvas.beginDraw();
-  if (mousePressed && uiClick == false) {
+  if (mousePressed == true && uiClick == false) {
     drawStroke();
   }
   canvas.endDraw();
@@ -89,24 +90,24 @@ void drawPlay() {
   drawInfoPanel();
   finishBtn.display(false);
 
-  if (showSettings) {
+  if (showSettings == true) {
     drawSettings();
   }
-  if (showPalette) {
+  if (showPalette == true) {
     drawPalette();
   }
 }
 
-// Elapsed-time event check using Timer
+// Check if 5 seconds have passed on the timer
 void checkTimerEvents() {
-  if (milestoneTimer.isFinished()) {
+  if (milestoneTimer.isFinished() == true) {
     int elapsedSec = (millis() - playStartedAt) / 1000;
     statusBanner = "Active: " + elapsedSec + "s elapsed";
     milestoneTimer.start();
   }
 }
 
-// SCORE / INFO PANEL
+// Bottom info bar showing tool, strokes, and time
 void drawInfoPanel() {
   int elapsedSec = (millis() - playStartedAt) / 1000;
   String toolName = "Pencil";
@@ -127,30 +128,33 @@ void drawInfoPanel() {
   fill(textColor);
   textAlign(LEFT, CENTER);
   textSize(13);
-  text("Tool: " + toolName + " (" + activeSize + "px)   |   Strokes: " + strokeCount +
-       "   |   Time: " + elapsedSec + "s", 22, 567);
+  text("Tool: " + toolName + " (" + activeSize + "px)   |   Strokes: " + strokeCount + "   |   Time: " + elapsedSec + "s", 22, 567);
   textAlign(LEFT, TOP);
 }
 
-// CONCLUSION / END SCREEN
+// End screen after clicking Finish Drawing
 void drawEnd() {
   background(panelColor);
 
   fill(textColor);
   textAlign(CENTER, TOP);
-  textSize(34);
-  text("Nice Drawing!", width / 2, 22);
 
-  // Display global run stats
-  textSize(16);
-  text("Total Strokes Used: " + strokeCount + "   |   Time Spent: " +
-       finalTimeSeconds + " seconds", width / 2, 68);
+  // Author name at the very top
+  textSize(18);
+  text("Created by " + artistName, width / 2, 12);
 
-  // Show the finished canvas image framed in the center
-  int previewW = 520;
-  int previewH = 390;
+  textSize(32);
+  text("Nice Drawing!", width / 2, 36);
+
+  // Display total strokes and time
+  textSize(15);
+  text("Total Strokes Used: " + strokeCount + "   |   Time Spent: " + finalTimeSeconds + " seconds", width / 2, 76);
+
+  // Draw the finished picture in the middle
+  int previewW = 500;
+  int previewH = 375;
   int previewX = (width - previewW) / 2;
-  int previewY = 105;
+  int previewY = 112;
 
   stroke(lineColor);
   strokeWeight(3);
@@ -158,11 +162,11 @@ void drawEnd() {
   rect(previewX - 2, previewY - 2, previewW + 4, previewH + 4);
   image(canvas, previewX, previewY, previewW, previewH);
 
-  // Draw Again Button
+  // Restart button
   restartBtn.display(false);
 }
 
-// Helper to reset and begin a new drawing session
+// Reset everything for a new drawing
 void startNewSession() {
   clearCanvas();
   strokeCount = 0;
