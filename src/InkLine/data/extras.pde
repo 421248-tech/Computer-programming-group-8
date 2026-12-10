@@ -1,4 +1,6 @@
 // Owen Sorensen
+// Settings, colors, and helper functions
+
 int sensitivity = 1;
 
 boolean showSettings = false;
@@ -32,7 +34,7 @@ int themeW = 206;
 int themeH = 26;
 
 void updateColors() {
-  if (darkMode) {
+  if (darkMode == true) {
     panelColor = color(50, 50, 50, 235);
     textColor = color(240);
     lineColor = color(200);
@@ -101,7 +103,11 @@ void updateSlider() {
 }
 
 boolean overRect(int x, int y, int w, int h) {
-  return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+  if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
+    return true;
+  } else {
+    return false;
+  }
 }
 
 void clearCanvas() {
@@ -110,14 +116,13 @@ void clearCanvas() {
   canvas.endDraw();
 }
 
-// ian hundley, 'playable screen'
 void saveCanvasToFile(File selection) {
   if (selection == null) {
-    return; // User closed or canceled the dialog
+    return;
   }
   String path = selection.getAbsolutePath();
-  if (!path.toLowerCase().endsWith(".png")) {
-    path += ".png";
+  if (path.toLowerCase().endsWith(".png") == false) {
+    path = path + ".png";
   }
   canvas.save(path);
 }
